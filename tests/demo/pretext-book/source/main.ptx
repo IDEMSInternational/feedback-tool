@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small book with each kind of part the PreTeXt plug-in handles. Most parts have an xml:id, as in the cbc books; -->
+<!-- a few don't, so PreTeXt numbers them by position.                                                               -->
+<pretext xml:lang="en-US">
+  <docinfo>
+    <directories external="../assets"/>
+    <macros>\newcommand{\R}{\mathbb R}</macros>
+  </docinfo>
+
+  <book xml:id="demo-book">
+    <title>Shapes for Everyone</title>
+
+    <frontmatter xml:id="frontmatter">
+      <bibinfo>
+        <author><personname>Ann Smith</personname><institution>Demo University</institution></author>
+        <author><personname>Bo Lee</personname><institution>Demo College</institution></author>
+      </bibinfo>
+      <titlepage><titlepage-items/></titlepage>
+
+      <preface xml:id="preface">
+        <p xml:id="preface-welcome">This book is a demonstration. Readers can comment on any paragraph, list item, figure, table, exercise or heading, and their feedback goes to the book's repository.</p>
+        <p xml:id="preface-thanks">We thank everyone who sent feedback on earlier drafts of these pages.</p>
+      </preface>
+    </frontmatter>
+
+    <chapter xml:id="ch-shapes">
+      <title>Shapes</title>
+      <introduction xml:id="ch-shapes-intro">
+        <p xml:id="ch-shapes-intro-p">This chapter is about triangles and circles, the two shapes every other one is built from.</p>
+      </introduction>
+
+      <section xml:id="sec-triangles">
+        <title>Triangles</title>
+        <p xml:id="tri-what">A triangle has three straight sides and three corners. The angles at the corners always add up to one hundred and eighty degrees.</p>
+        <p>This paragraph has no xml:id, so PreTeXt gives it an id from its position in the section.</p>
+        <p xml:id="tri-kinds">Triangles are named by their sides:</p>
+        <ol xml:id="tri-kinds-list">
+          <li xml:id="tri-equilateral"><p>An equilateral triangle has three equal sides.</p></li>
+          <li xml:id="tri-isosceles"><p>An isosceles triangle has two equal sides.</p></li>
+          <li><p>A scalene triangle has no equal sides.</p></li>
+        </ol>
+
+        <figure xml:id="fig-triangle">
+          <caption>A triangle drawn with three straight lines</caption>
+          <image source="images/triangle.svg" width="40%"><shortdescription>An outline of a triangle</shortdescription></image>
+        </figure>
+
+        <p xml:id="tri-see-figure">Look at <xref ref="fig-triangle"/> and count its corners. Then read <xref ref="tri-what" text="custom">what a triangle is</xref> again.</p>
+
+        <table xml:id="tab-sides">
+          <title>Sides of each kind of triangle</title>
+          <tabular>
+            <row header="yes"><cell>Kind</cell><cell>Equal sides</cell></row>
+            <row><cell>Equilateral</cell><cell>3</cell></row>
+            <row><cell>Isosceles</cell><cell>2</cell></row>
+            <row><cell>Scalene</cell><cell>0</cell></row>
+          </tabular>
+        </table>
+
+        <paragraphs xml:id="tri-angles">
+          <title>Angles: Part 2</title>
+          <p xml:id="tri-angles-p">A right triangle has one angle of ninety degrees, so its other two angles add up to ninety degrees.</p>
+        </paragraphs>
+
+        <blockquote xml:id="tri-quote">
+          <p>The shortest way between two points is a straight line.</p>
+        </blockquote>
+
+        <remark xml:id="tri-remark">
+          <p xml:id="tri-remark-p">Three lengths make a triangle only when each is shorter than the other two together.</p>
+        </remark>
+
+        <example xml:id="tri-example">
+          <title>A right triangle</title>
+          <p xml:id="tri-example-p">The sides <m>3</m>, <m>4</m> and <m>5</m> make a right triangle, because <m>3^2 + 4^2 = 5^2</m>.</p>
+        </example>
+
+        <exercise xml:id="tri-exercise">
+          <statement>
+            <p xml:id="tri-exercise-p">Two angles of a triangle are forty and sixty degrees. What is the third?</p>
+          </statement>
+          <hint xml:id="tri-exercise-hint"><p>The three angles add up to one hundred and eighty degrees.</p></hint>
+          <answer xml:id="tri-exercise-answer"><p>Eighty degrees.</p></answer>
+        </exercise>
+
+        <p xml:id="area-formula">The area of a triangle is half its base times its height.</p>
+      </section>
+
+      <section xml:id="sec-circles">
+        <title>Circles</title>
+        <introduction xml:id="circ-intro">
+          <p xml:id="circ-what">A circle is every point the same distance from its centre. That distance is its radius.</p>
+        </introduction>
+        <subsection xml:id="subsec-circle-parts">
+          <title>Parts of a circle</title>
+          <ul xml:id="circ-parts">
+            <li xml:id="circ-radius"><p>The radius goes from the centre to the edge.</p></li>
+            <li xml:id="circ-diameter"><p>The diameter goes across, through the centre.</p></li>
+          </ul>
+        </subsection>
+        <subsection xml:id="subsec-circle-area">
+          <title>Area</title>
+          <p xml:id="circ-area">The area of a circle is <m>\pi r^2</m>, where <m>r \in \R</m> is its radius.</p>
+          <p xml:id="circ-area-example">A circle with a radius of two has an area of about twelve and a half.</p>
+        </subsection>
+      </section>
+
+      <conclusion xml:id="ch-shapes-end">
+        <p xml:id="ch-shapes-end-p">Every polygon can be cut into triangles, which is why they come first.</p>
+      </conclusion>
+    </chapter>
+  </book>
+</pretext>

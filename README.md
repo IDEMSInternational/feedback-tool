@@ -15,12 +15,15 @@ It's used on:
 | `web/` | What a site serves: the tool (`tool.js`, `feedback.js`, `feedback.css`) and site plug-ins (`plugins/`), which tell the tool what the parts of a page are |
 | `action/` | The script a site's workflow runs when feedback arrives as an issue |
 | `relay/` | A Google Apps Script web app that turns anonymous feedback into issues |
+| `tests/` | Browser tests on demo sites: a plain page, and a PreTeXt book keyed by ids and by svc-ids |
 
 ## Status
 
 This repository was started from the case studies, keeping the files' history. For now each site still uses its own copy. The plan for moving them here is in IDEMSInternational/IDEMS-case-studies#19.
 
 To add the tool to a site, see the comment at the top of `web/tool.js`.
+
+To run the tests: `npm ci`, `npx playwright install chromium`, then `npm test`.
 
 ## Licence
 

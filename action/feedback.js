@@ -1,4 +1,4 @@
-// Handles a feedback issue ("[feedback] …") when it is opened. Run by .github/workflows/feedback.yml.
+// Handles a feedback issue ("[feedback] …") when it is opened. Run by the site's feedback workflow.
 // - Labels it "feedback".
 // - If it is an update to earlier feedback by the same person ("follows" in its data) and that issue is still open,
 //   copies it into the earlier issue as a comment and closes this one, so each person's feedback stays in one place.

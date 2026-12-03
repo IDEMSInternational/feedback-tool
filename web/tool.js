@@ -9,12 +9,12 @@
 //     forge:            optional: URL of a forge plug-in (below), for a repository that isn't on GitHub
 //     root:             optional: URL of the site's home page folder, so pages are recognised whatever their address
 //                       (default: the domain's root)
-//     feedbackEndpoint: optional: web app that creates issues for anonymous feedback (tools/apps-script/)
+//     feedbackEndpoint: optional: web app that creates issues for anonymous feedback (relay/)
 //     feedbackBot:      optional: the GitHub account that web app posts as
 //     site:             URL of the site plug-in (below)
-//     editors, editor:  optional, together: URL of the hashed usernames of contributors (tools/sync-editors.js), and
-//                       URL of the site's editor, started for contributors instead of feedback mode. Without them,
-//                       everyone gets feedback mode and nothing mentions editing.
+//     editors, editor:  optional, together: URL of the hashed usernames of contributors (the case studies make it
+//                       with tools/sync-editors.js), and URL of the site's editor, started for contributors instead of
+//                       feedback mode. Without them, everyone gets feedback mode and nothing mentions editing.
 //     openEditing:      optional, with editor in place of editors: everyone who continues with an account gets the
 //                       editor. Whether their edits are applied is decided when they are submitted.
 //     showOpenFeedback: optional: true adds a button to the feedback bar that shows everyone else's open feedback on
@@ -26,7 +26,7 @@
 //                       own. payload adds fields to that thread's feedback-v1 block; notes gives extra markdown for
 //                       its issue; prepare runs when feedback starts. The forge needs webOf, as GitHub and svc's
 //                       forgejo.js have, and anonymous feedback needs a web app that accepts every topic's repository
-//                       (tools/apps-script/).
+//                       (relay/).
 //     markers:          optional: true shows a 💬 beside every part that can be commented on, for touch screens;
 //                       "touch" shows them on any device with a touch screen, and follows changes (a tablet being
 //                       docked, say). Parts that start within 40px of each other share a marker, which asks which one

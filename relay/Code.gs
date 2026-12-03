@@ -1,5 +1,5 @@
 // Google Apps Script web app that turns anonymous feedback from the website into GitHub issues.
-// Setup: see tools/apps-script/README.md. Script property GITHUB_TOKEN must hold a GitHub token that can create
+// Setup: see README.md, beside this file. Script property GITHUB_TOKEN must hold a GitHub token that can create
 // issues and comments on the repositories it serves, which are:
 //   - GITHUB_REPOSITORIES: "owner/name" of each, comma-separated, for a site whose feedback goes to several (the
 //     tool's topics option, e.g. a translated book's content and its translation);

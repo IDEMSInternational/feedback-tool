@@ -4,7 +4,7 @@
 // selected words. The whole set of a person's comments on a page is sent each time, as an issue on the forge (GitHub,
 // or the forge plug-in) ("[feedback] …"); later sends are added to the same issue. People with an account send
 // through a pre-filled page on the forge;
-// anonymous people send through a web app (the feedbackEndpoint option, tools/apps-script/).
+// anonymous people send through a web app (the feedbackEndpoint option, relay/).
 // With the topics option (a translated book: its content and its translation), each comment says which topic it is
 // about, chosen on its card, and each topic's comments are a thread of their own in that topic's repository: sending
 // makes one issue per topic that has something new.

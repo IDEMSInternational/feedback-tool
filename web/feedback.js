@@ -258,12 +258,20 @@ FeedbackTool.register("feedback", function (site) {
     return blocks.get(el);
   }
   const overlaps = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+  // Whether an element stays put on the screen while its page or dialog scrolls under it (position fixed or sticky,
+  // itself or a container's), as a toolbar along the bottom of a phone's screen does.
+  const pinned = (el, host) => {
+    for (let e = el; e && e !== host; e = e.parentElement) if (/^(fixed|sticky)$/.test(getComputedStyle(e).position)) return true;
+    return false;
+  };
   // One marker per row: parts that start within a marker's height of each other share a marker, level with the first
   // of them, so markers never drift away from their parts or overlap, however densely parts are nested (an exercise,
   // its paragraph and a list item, say). A marker for several parts asks which one the comment is about.
   // Each marker goes just right of its row's parts if that spot is free: inside the page or dialog, and clear of other
   // parts and of the site's own controls (its ignore list, such as a dialog's close button). Otherwise it goes in a
-  // margin that the tool gives the page or dialog (class fb-markers-room, kept while markers show).
+  // margin that the tool gives the page or dialog (class fb-markers-room, kept while markers show). A control pinned
+  // to the screen doesn't count: the page scrolls under it, so where it is when markers are placed says nothing about
+  // where they will be in its way.
   // A page or dialog whose markers haven't moved keeps them as they are (and any list that is open), so pages that
   // keep changing (maths still rendering, say) don't rebuild them all the time.
   function placeMarkers() {
@@ -285,7 +293,14 @@ FeedbackTool.register("feedback", function (site) {
       const dlg = host === document.body ? null : host, hr = host.getBoundingClientRect();
       const room = dlg ? hr.right : document.documentElement.clientWidth, roomy = host.classList.contains("fb-markers-room");
       const controls = site.ignore ? [...host.querySelectorAll(site.ignore)].filter(c => c.closest("dialog") === dlg)
-        .map(c => c.getBoundingClientRect()).filter(c => c.width && c.height) : [];
+        .map(el => ({ el, r: el.getBoundingClientRect() })).filter(c => c.r.width && c.r.height) : [];
+      // Whether a control is in the way of a marker here. Whether it's pinned is only looked up for one that overlaps,
+      // as a long page has hundreds of controls (PreTeXt's permalinks).
+      const inWay = (box, c) => {
+        if (!overlaps(box, c.r)) return false;
+        if (c.pinned === undefined) c.pinned = pinned(c.el, host);
+        return !c.pinned;
+      };
       const boxAt = (x, y) => ({ left: x - PAD, top: y - PAD, right: x - PAD + HIT, bottom: y - PAD + HIT });
       const rows = [];
       for (const p of [...parts].sort((a, b) => a.r.top - b.r.top)) {
@@ -300,12 +315,12 @@ FeedbackTool.register("feedback", function (site) {
       for (const row of rows) {
         let x = Math.max(...row.parts.map(p => p.right)) + 6, y = row.top;
         const box = boxAt(x, y);
-        const free = x + SIZE + PAD <= room && !controls.some(c => overlaps(box, c)) && !parts.some(q => !related(q, row) && overlaps(box, q.r));
+        const free = x + SIZE + PAD <= room && !controls.some(c => inWay(box, c)) && !parts.some(q => !related(q, row) && overlaps(box, q.r));
         if (!free) {
           if (!roomy) { host.classList.add("fb-markers-room"); again = true; break; }
           x = margin;
           // Off any of the site's controls that reach into the margin.
-          for (let i = 0; i < controls.length; i++) if (overlaps(boxAt(x, y), controls[i])) { y = controls[i].bottom + PAD; i = -1; }
+          for (let i = 0; i < controls.length; i++) if (inWay(boxAt(x, y), controls[i])) { y = controls[i].r.bottom + PAD; i = -1; }
         }
         specs.push({ keys: row.parts.map(p => keyOf(p.el)), left: Math.round(x - PAD - o.left), top: Math.round(y - PAD - o.top) });
       }

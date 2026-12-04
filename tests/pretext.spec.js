@@ -1,7 +1,7 @@
 // The PreTeXt plug-in (web/plugins/pretext-site.js), on the demo book built with PreTeXt (tests/demo/built/): once
 // with its parts keyed by id, as in the cbc books, and once with svc-ids, as in the stats books.
 const crypto = require("crypto");
-const { test, expect, decode, block, inFeedbackMode, comment, send, thanked } = require("./fixtures");
+const { test, expect, decode, block, inFeedbackMode, comment, send, thanked, markersOutOfPlace } = require("./fixtures");
 
 // The svc-id tests/demo/build.py gives a part with this id.
 const svcId = id => crypto.createHash("sha1").update(`demo:${id}`).digest("hex").slice(0, 12);
@@ -116,6 +116,21 @@ for (const [book, keyOf] of [["pretext", id => id], ["pretext-svc", svcId]]) tes
       await marker.scrollIntoViewIfNeeded();
       await marker.tap();
       await expect(page.locator(".fb-composer, .fb-chooser").first()).toBeVisible();
+    });
+
+    test("every marker is level with its parts, even for a part that is behind PreTeXt's toolbar when they're placed", async ({ page }) => {
+      await page.goto(BOOK + "sec-triangles.html");
+      // The table just behind the toolbar, as a part often is when a page opens.
+      await page.evaluate(() => {
+        const bar = document.querySelector(".ptx-navbar").getBoundingClientRect(), table = document.getElementById("tab-sides");
+        scrollBy(0, table.getBoundingClientRect().top - bar.top - 4);
+      });
+      await page.locator(".fb-fab").tap();
+      await page.waitForSelector(".fb-marker"); await page.waitForTimeout(300);
+      expect(await markersOutOfPlace(page)).toEqual([]);
+      // They scroll with the page, and stay level.
+      await page.locator("#tab-sides").evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300);
+      expect(await markersOutOfPlace(page)).toEqual([]);
     });
   });
 });

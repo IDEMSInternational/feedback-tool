@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+# PreTeXt's working files, when the demo book is built
+tests/demo/pretext-book/.cache/
+tests/demo/pretext-book/logs/
+tests/demo/pretext-book/generated-assets/
+tests/demo/pretext-book/source/generated/

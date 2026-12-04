@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivers · Plain demo</title>
+<link rel="stylesheet" href="../../../web/feedback.css">
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto 6rem; padding: 0 1rem; color: #162323; }
+  figure { margin: 1.5rem 0; padding: 1rem; background: #eee; }
+  .demo-toolbar { display: none; }
+  @media (max-width: 600px) { .demo-toolbar { display: flex; gap: 1rem; position: fixed; left: 0; right: 0; bottom: 0; padding: .8rem 1rem; background: #44575e; color: #fff; } }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Home</a> · <a href="second.html">Second page</a></nav>
+<h1 data-part="title" data-name="Page title">Rivers</h1>
+<p data-part="intro">A river is water flowing downhill in a channel, from its source to its mouth. Most rivers end in the sea.</p>
+<h2 data-part="sec-sources">Where rivers start</h2>
+<p data-part="sources-1">Rivers start from springs, from lakes, or from rain and melting snow running off high ground.</p>
+<p data-part="sources-2">Small streams join to make larger ones. Each one that joins is called a tributary.</p>
+<ul>
+  <li data-part="list-spring" data-name="Item: springs">Springs, where water comes out of the ground.</li>
+  <li data-part="list-snow" data-name="Item: snow">Snow and ice melting in spring.</li>
+</ul>
+<figure data-part="fig-delta" data-name="Figure: a delta"><figcaption>A delta, where a river splits before reaching the sea.</figcaption></figure>
+<h2 data-part="sec-mouths">Where rivers end</h2>
+<p data-part="mouths-1">Where a river meets the sea, its water slows down and drops the sand and mud it carries.</p>
+<div class="demo-toolbar"><span>‹ Previous</span><span>Contents</span><span>Next ›</span></div>
+<script src="../../../web/tool.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

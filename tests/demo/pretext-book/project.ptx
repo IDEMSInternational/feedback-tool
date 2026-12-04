@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The demo book the tests run the feedback tool on. Build it with tests/demo/build.py. -->
+<project ptx-version="2" output-dir="../built">
+  <targets>
+    <target name="web" format="html" output-dir="pretext">
+      <stringparams html.js.extra="external/feedback-setup.js" />
+    </target>
+  </targets>
+</project>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponds · Forgejo demo</title>
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto 6rem; padding: 0 1rem; color: #162323; }
+</style>
+</head>
+<body>
+<!-- A site whose repository is on a Forgejo host. Its build writes open.json beside this page; in the tests, the fake
+     forge serves it. It uses the plain demo's site plug-in. -->
+<h1 data-part="title" data-name="Page title">Ponds</h1>
+<p data-part="intro">A pond is a small body of still water, shallow enough for plants to grow across it.</p>
+<h2 data-part="sec-life">Life in a pond</h2>
+<p data-part="life-1">Frogs lay their eggs in ponds, and dragonflies spend most of their lives under the water.</p>
+<p data-part="life-2">In winter, the ice on top keeps the water beneath it from freezing.</p>
+<script src="../../../web/start.js" data-repo="demo/ponds" data-site="../plain/site.js" data-forge="https://forgejo.example/"
+        data-open="open.json" data-relay="https://script.google.com/macros/s/demo/exec" data-bot="demo-bot"></script>
+</body>
+</html>

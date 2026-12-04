@@ -1,24 +1,32 @@
-// Google Apps Script web app that turns anonymous feedback from the website into GitHub issues.
-// Setup: see README.md, beside this file. Script property GITHUB_TOKEN must hold a GitHub token that can create
-// issues and comments on the repositories it serves, which are:
-//   - GITHUB_REPOSITORIES: "owner/name" of each, comma-separated, for a site whose feedback goes to several (the
-//     tool's topics option, e.g. a translated book's content and its translation);
-//   - otherwise GITHUB_REPOSITORY ("owner/name"), or DEFAULT_REPO below.
-// Use one deployment per site.
+// Google Apps Script web app that turns anonymous feedback from a site into issues, on GitHub or on a Forgejo host.
+// Setup: see README.md, beside this file. Only for public repositories: a private site's readers sign in and open
+// issues themselves.
+//
+// Script properties:
+//   On GitHub:  GITHUB_TOKEN          a token that can create issues and comments on the repositories below
+//               GITHUB_REPOSITORIES   the repositories it may open issues on, "owner/name", comma-separated
+//               GITHUB_REPOSITORY     the older setting for a single repository, used when the list isn't set
+//   On Forgejo: FORGEJO_URL           e.g. https://git.idems.international. A relay with this set is for Forgejo.
+//               FORGEJO_TOKEN         a token for the relay's account that can write issues there, and nothing else
+//               FORGEJO_REPOSITORIES, FORGEJO_REPOSITORY   as on GitHub
+// A site whose feedback goes to several repositories (the tool's topics option, e.g. a translated book's content and
+// its translation) lists them all.
 //
 // Request (POST, JSON text): { repository?, title, body, follows?, key?, website }
-//   - repository: "owner/name", one of those above. Without it, the request is for the only one, and refused if there
-//     are several.
-//   - new feedback: creates an issue labelled "feedback" and returns { issue, key }. The key lets the same person add
-//     to that issue later (it is the secret part of their private link); only its hash is stored here.
+//   - repository: "owner/name", which must be one of the repositories above. Without it, the relay uses its only
+//     repository, and refuses if it has more than one.
+//   - new feedback: creates an issue and returns { issue, key }. The key lets the same person add to that issue later
+//     (it is the secret part of their private link); only its hash is stored here. On GitHub the issue is labelled
+//     "feedback". Forgejo takes labels as numeric ids, so there the site's feedback workflow labels it.
 //   - follows + key: adds the body as a comment on that issue and returns { issue }.
-// Keys are stored per repository ("key:<owner/name>:<issue>"), so a key only works on the issue it was made for, even
-// if GITHUB_REPOSITORY changes. Keys stored before that ("key:<issue>") were all made for DEFAULT_REPO.
-// "website" is a honeypot field that real visitors never fill in.
+// Keys are stored per repository ("key:<owner/name>:<issue>"), so a key only works on the issue it was made for.
+// "website" is a honeypot field that real visitors never fill in. Only "[feedback]" titles are accepted, so edits
+// always come from a signed-in author.
 
-const DEFAULT_REPO = "IDEMSInternational/IDEMS-case-studies";
 const MAX_BODY = 60000;
 const MAX_PER_10_MIN = 30;
+// The first relay, the case studies', stored its keys as "key:<issue>", all of them for this repository.
+const OLD_KEYS_REPO = "IDEMSInternational/IDEMS-case-studies";
 
 function doPost(e) {
   try {
@@ -28,19 +36,25 @@ function doPost(e) {
     if (req.body.length > MAX_BODY) return reply({ error: "feedback too long" });
     if (!withinRateLimit()) return reply({ error: "too many submissions just now, please try again in a few minutes" });
     const props = PropertiesService.getScriptProperties();
-    const repo = chooseRepository(req.repository, repositories(props));
+    const forge = forgeOf(props);
+    const allowed = repositories(props, forge);
+    if (!allowed.length) return reply({ error: "not configured" });
+    const repo = chooseRepository(req.repository, allowed);
     if (!repo) return reply({ error: "this site can't send feedback to that repository" });
     const keyName = n => `key:${repo}:${n}`;
 
     if (req.follows) {
       const n = Number(req.follows);
-      const stored = props.getProperty(keyName(n)) || (repo === DEFAULT_REPO ? props.getProperty("key:" + n) : null);
+      const old = !forge.forgejo && repo.toLowerCase() === OLD_KEYS_REPO.toLowerCase() ? props.getProperty("key:" + n) : null;
+      const stored = props.getProperty(keyName(n)) || old;
       if (!stored || !req.key || stored !== hash(String(req.key))) return reply({ error: "this private link is not valid" });
-      github("post", `/repos/${repo}/issues/${n}/comments`, { body: req.body });
+      call(forge, "post", `/repos/${repo}/issues/${n}/comments`, { body: req.body });
       return reply({ issue: n });
     }
 
-    const issue = github("post", `/repos/${repo}/issues`, { title: req.title.slice(0, 200), body: req.body, labels: ["feedback"] });
+    const fields = { title: req.title.slice(0, 200), body: req.body };
+    if (!forge.forgejo) fields.labels = ["feedback"];
+    const issue = call(forge, "post", `/repos/${repo}/issues`, fields);
     const key = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
     props.setProperty(keyName(issue.number), hash(key));
     return reply({ issue: issue.number, key: key });
@@ -49,9 +63,19 @@ function doPost(e) {
   }
 }
 
-// The repositories this web app may open issues on, as they were written.
-function repositories(props) {
-  const list = props.getProperty("GITHUB_REPOSITORIES") || props.getProperty("GITHUB_REPOSITORY") || DEFAULT_REPO;
+// Where the issues go: Forgejo when FORGEJO_URL is set, otherwise GitHub.
+function forgeOf(props) {
+  const url = (props.getProperty("FORGEJO_URL") || "").replace(/\/+$/, "");
+  return url
+    ? { forgejo: true, name: "Forgejo", prefix: "FORGEJO_", api: url + "/api/v1",
+        headers: { Authorization: "token " + props.getProperty("FORGEJO_TOKEN"), Accept: "application/json" } }
+    : { forgejo: false, name: "GitHub", prefix: "GITHUB_", api: "https://api.github.com",
+        headers: { Authorization: "Bearer " + props.getProperty("GITHUB_TOKEN"), Accept: "application/vnd.github+json" } };
+}
+
+// The repositories this relay may open issues on, as they were written.
+function repositories(props, forge) {
+  const list = props.getProperty(forge.prefix + "REPOSITORIES") || props.getProperty(forge.prefix + "REPOSITORY") || "";
   return list.split(",").map(s => s.trim()).filter(Boolean);
 }
 
@@ -63,16 +87,15 @@ function chooseRepository(asked, allowed) {
   return allowed.find(r => r.toLowerCase() === asked.trim().toLowerCase()) || null;
 }
 
-function github(method, path, payload) {
-  const token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
-  const res = UrlFetchApp.fetch("https://api.github.com" + path, {
+function call(forge, method, path, payload) {
+  const res = UrlFetchApp.fetch(forge.api + path, {
     method: method,
     contentType: "application/json",
-    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+    headers: forge.headers,
     payload: JSON.stringify(payload),
     muteHttpExceptions: true,
   });
-  if (res.getResponseCode() >= 300) throw new Error("GitHub " + res.getResponseCode() + ": " + res.getContentText());
+  if (res.getResponseCode() >= 300) throw new Error(forge.name + " " + res.getResponseCode() + ": " + res.getContentText());
   return JSON.parse(res.getContentText());
 }
 

@@ -1,61 +1,61 @@
-# Anonymous feedback: Google Apps Script setup
+# Anonymous feedback relay
 
-Anonymous visitors can't create GitHub issues themselves, so the website sends their feedback to a small Google Apps Script web app, which creates the issue on their behalf. It runs on Google's servers for free; there is nothing to host or maintain. Setting it up takes about 10 minutes and needs no GitHub admin rights.
+Readers without an account on GitHub or Forgejo can't open issues themselves. So the site sends their feedback to this small Google Apps Script web app, which opens the issue for them. It runs on Google's servers for free, so there is nothing to host. Setting it up takes about 10 minutes and needs no admin rights on the repository.
 
-Until it is set up, the "Without an account" option on the site says that anonymous feedback is coming soon.
+Until a site has one, its "Without an account" option says that anonymous feedback is coming soon.
 
-## 1. Choose the GitHub account the issues will come from
+**Only for public repositories.** On a private repository, readers sign in and open issues themselves, so there is no relay.
 
-Anonymous issues will show as opened by this account. A separate free account (for example `idems-feedback-bot`) keeps them apart from your own activity, but your own account works too.
+## 1. The account the issues come from
 
-## 2. Create a GitHub token for that account
+Anonymous issues show as opened by this account. Use a separate one, such as `idems-feedback-bot`, so they are easy to tell apart.
 
-Signed in as that account on GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+**Never make this account a collaborator** on a repository whose workflows apply edits from issues, as svc's books do. Every anonymous submission arrives as this account, so a collaborator bot would let anyone on the internet make edits. The relay only needs to open issues, which any account can do on a public repository.
 
-- **Resource owner:** IDEMSInternational. Note: the IDEMSInternational organisation holds fine-grained tokens for admin approval (they show as "Pending" and the script fails with "something went wrong"). Without an admin, use a **Tokens (classic)** token with only the `public_repo` scope instead, which public repositories accept straight away (that is what is set up now).
-- **Repository access:** only the repository that receives the feedback (`IDEMS-case-studies` for this site).
-- **Permissions:** Issues: **Read and write**.
-- **Expiration:** pick a date and put a reminder in your calendar to renew it.
+## 2. A token for that account
 
-Copy the token; you'll paste it in step 4.
+Signed in as that account:
 
-## 3. Create the script
+- **GitHub:** **Settings → Developer settings → Personal access tokens**. A fine-grained token needs **Issues: Read and write** on the site's repositories. The IDEMSInternational organisation holds fine-grained tokens for an admin to approve (they show as "Pending", and the relay answers "something went wrong"). Without an admin, use a classic token with only the `public_repo` scope. Give it an expiry date, and note when to renew it.
+- **Forgejo:** **Settings → Applications → Generate new token**, with the `write:issue` scope, limited to the site's repositories if Forgejo offers it.
 
-1. Go to [script.google.com](https://script.google.com) and click **New project**. Name it, for example, "IDEMS case studies feedback".
-2. Replace the contents of `Code.gs` with the contents of [`Code.gs`](Code.gs) from this folder, and save.
+## 3. The script
 
-## 4. Store the token
+At [script.google.com](https://script.google.com), create a **New project** named after the site, and replace the contents of `Code.gs` with [`Code.gs`](Code.gs) from this folder.
 
-In the script editor: **Project Settings** (gear icon) → **Script properties** → **Add script property**.
+## 4. Script properties
 
-- Property: `GITHUB_TOKEN`
-- Value: the token from step 2
+**Project Settings → Script properties**:
 
-For a repository other than this one, also add `GITHUB_REPOSITORY` with its `owner/name`, and check that the token from step 2 can write issues there. Each site needs its own deployment: private links only work on the repository they were made for, so pointing an existing deployment at another repository breaks the links people already have.
+| Property | GitHub | Forgejo |
+|---|---|---|
+| The forge's address | (none) | `FORGEJO_URL`, e.g. `https://git.idems.international` |
+| The token from step 2 | `GITHUB_TOKEN` | `FORGEJO_TOKEN` |
+| The repositories it may open issues on, `owner/name`, separated by commas | `GITHUB_REPOSITORIES` | `FORGEJO_REPOSITORIES` |
 
-A site whose feedback goes to several repositories (the tool's `topics` option, for example a translated book's content and its translation) lists them all in `GITHUB_REPOSITORIES` instead, comma-separated, and its token needs to write issues on each.
+A relay with `FORGEJO_URL` sends to Forgejo; otherwise it sends to GitHub.
 
-## 5. Deploy it as a web app
+Most sites send to one repository. A site whose feedback goes to several lists them all, for example a translated book, whose comments about the content go to the original book's repository and comments about the translation to the translation's. One relay can also serve several sites on the same forge, as long as every repository it lists is public.
 
-1. **Deploy → New deployment**, choose type **Web app**.
-2. **Execute as:** Me. **Who has access:** Anyone.
-3. Click **Deploy**, authorise when asked (Google warns that the app is unverified, because it's your own script: choose *Advanced → Go to … (unsafe)*), and copy the **Web app URL**.
+Private links only work on the repository they were made for, so taking a repository off the list breaks the links people already have for it.
 
-## 6. Connect the website
+## 5. Deploy
 
-In `content/site.json` set:
+**Deploy → New deployment → Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Authorise it when asked: Google warns that the app is unverified, because it's your own script, so choose *Advanced → Go to … (unsafe)*. Copy the **Web app URL**.
 
-- `feedbackEndpoint` to the Web app URL from step 5
-- `feedbackBot` to the GitHub username from step 1 (the site uses it to recognise comments written on behalf of anonymous visitors)
+## 6. Connect the site
 
-Commit the change (or ask Claude to). The "Continue anonymously" option appears on the site straight away.
+On the tool's script tag, set `data-relay` to the Web app URL and `data-bot` to the account from step 1 (see [the setup guide](../docs/setup.md)). A site that starts the tool itself sets `feedbackEndpoint` and `feedbackBot` instead.
 
-## Updating the script later
+## Updating the script
 
 After changing `Code.gs`, use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The URL stays the same. Until then, the web app keeps running the previous version.
 
-## How it protects against misuse
+A relay set up from an older copy of `Code.gs` keeps its settings: `GITHUB_REPOSITORY` and `FORGEJO_REPOSITORY`, for a single repository, still work. The one exception is the case studies' first relay, which had its repository written into the script: before updating it, add `GITHUB_REPOSITORY` set to `IDEMSInternational/IDEMS-case-studies`.
 
-- Each anonymous thread has a secret key, which is part of the visitor's private link. Only the hash of the key is stored in the script, under the repository and issue number, and adding to a thread requires the key.
-- A hidden "honeypot" field catches simple bots, and the script accepts at most 30 submissions every 10 minutes.
-- The script only opens issues on the repositories it is set up for, and the token can only touch issues there.
+## How it guards against misuse
+
+- Each anonymous thread has a secret key, which is part of the reader's private link. Only the key's hash is stored, under the repository and issue number, and adding to a thread needs the key.
+- A hidden honeypot field catches simple bots, and the relay accepts at most 30 submissions every 10 minutes.
+- Only `[feedback]` titles are accepted, so edits always come from someone signed in.
+- The relay only opens issues on the repositories it lists, and its token should only be able to touch issues there.

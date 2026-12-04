@@ -1,15 +1,16 @@
 // The feedback tool's forge plug-in for a repository on a Forgejo host such as git.idems.international (see tool.js).
 // Forgejo sends no CORS headers, so a page can't read its API. People send through Forgejo's own pre-filled
-// new-issue page, and what is open is read from open.json, which the site's CI writes from the repository when it
-// builds the site (#315). So the page shows what was open at the last build, and a person's new issue isn't looked up.
+// new-issue page, and what is open is read from open.json, which the site's build writes from the repository. So the
+// page shows what was open at the last build, and a person's new issue isn't looked up.
 //
-// Settings, beside the tool's own (start.js sets them): forgeURL (e.g. "https://git.idems.international"),
-// openFeedback (URL of open.json), forgeBots (optional: accounts whose comments count as the issue author's).
+// Settings, beside the tool's own (start.js sets the first two from data-forge and data-open): forgeURL (e.g.
+// "https://git.idems.international"), openFeedback (URL of open.json), forgeBots (optional: accounts whose comments
+// count as the issue author's).
 //
 // open.json: { generated, repository, issues: [{ repo?, number, title, body, user, url, created, updated,
-//   comments: [{ user, body }] }], pulls: [{ repo?, number, title, body, user, url, updated, head,
-//   edits: [{ svc_id, old_xml, new_xml }] }] }: open [feedback] issues and open edit pull requests.
-// A translated site's open.json lists both of its repositories' (#361), each entry with its repo ("owner/name"). An
+//   comments: [{ user, body }] }], pulls?: [{ repo?, number, title, body, user, url, updated, head, edits }] }: open
+// [feedback] issues, and a site's open pull requests of proposed edits, which its site plug-in reads (svc's books do).
+// With the topics option, open.json lists every topic's repository's, each entry with its repo ("owner/name"). An
 // entry without one is the top-level repository's.
 (function () {
   const T = window.FeedbackTool, c = T.config;

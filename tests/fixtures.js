@@ -171,6 +171,20 @@ async function commentOnWords(page, target, words, text) {
   await page.click(".fb-composer [data-fb=save]");
   await expect(page.locator(".fb-composer")).toHaveCount(0);
 }
+// Markers that aren't level with the first of the parts they're for, as { keys, by }: how far below it they are.
+// The parts are the site plug-in's targets: PreTeXt's, or the plain demo's [data-part].
+const markersOutOfPlace = page => page.evaluate(() => {
+  const S = window.PreTeXtFeedbackSite || { targets: "[data-part]", keyOf: el => el.dataset.part }, tops = {};
+  for (const el of document.querySelectorAll(S.targets)) {
+    const r = el.getBoundingClientRect(), k = S.keyOf(el);
+    if (r.width && r.height) tops[k] = Math.min(tops[k] ?? Infinity, r.top);
+  }
+  // A marker is a 40px button around a 28px circle, so its circle's top is 6px below the button's.
+  return [...document.querySelectorAll(".fb-marker")].map(m => {
+    const keys = JSON.parse(m.dataset.keys);
+    return { keys, by: Math.round(m.getBoundingClientRect().top + 6 - Math.min(...keys.map(k => tops[k]))) };
+  }).filter(x => Math.abs(x.by) > 1);
+});
 // The text of the reader's own cards, in page order.
 const cards = page => page.locator(".fb-card:not(.fb-other):not(.fb-composer) .fb-text").allTextContents();
 // Sends the feedback from the bar's Send button.
@@ -180,4 +194,4 @@ async function send(page) {
 }
 const thanked = page => expect(dialog(page).locator("h2")).toHaveText(/Thank you/);
 
-module.exports = { test, expect, decode, block, RELAY, fab, dialog, inFeedbackMode, comment, commentOnWords, cards, send, thanked };
+module.exports = { test, expect, decode, block, RELAY, fab, dialog, inFeedbackMode, comment, commentOnWords, cards, send, thanked, markersOutOfPlace };

@@ -6,11 +6,13 @@ const code = fs.readFileSync(path.join(__dirname, "../relay/Code.gs"), "utf8");
 const OLD_KEYS_REPO = code.match(/const OLD_KEYS_REPO = "([^"]+)"/)[1];
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 
-// A relay with these script properties. post() sends it a request; calls lists what it asked the forge to do, as
-// "method path" with the API's address left out; sent has each call in full.
-function relay(props) {
-  const store = { ...props }, calls = [], sent = [], cache = {}; let next = 101;
+// A relay with these script properties, whose forge answers with status. post() sends it a request; calls lists what
+// it asked the forge to do, as "method path" with the API's address left out; sent has each call in full; logged has
+// what it wrote to the script's log.
+function relay(props, { status = 201 } = {}) {
+  const store = { ...props }, calls = [], sent = [], cache = {}, logged = []; let next = 101;
   const ctx = {
+    console: { error: e => logged.push(String(e)) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => store[k] ?? null, setProperty: (k, v) => { store[k] = v; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; } }) },
     Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 1 },
@@ -19,12 +21,13 @@ function relay(props) {
     UrlFetchApp: { fetch: (url, o) => {
       sent.push({ url, method: o.method, headers: o.headers, payload: JSON.parse(o.payload) });
       calls.push(`${o.method} ${url.replace(/^https:\/\/api\.github\.com|^.*\/api\/v1/, "")}`);
-      return { getResponseCode: () => 201, getContentText: () => JSON.stringify(url.endsWith("/issues") ? { number: next++ } : { id: 1 }) };
+      if (status >= 300) return { getResponseCode: () => status, getContentText: () => JSON.stringify({ message: "No, sorry" }) };
+      return { getResponseCode: () => status, getContentText: () => JSON.stringify(url.endsWith("/issues") ? { number: next++ } : { id: 1 }) };
     } },
   };
   vm.createContext(ctx); vm.runInContext(code, ctx);
   const post = req => ctx.doPost({ postData: { contents: JSON.stringify({ title: "[feedback] P: x", body: "b", website: "", ...req }) } });
-  return { post, calls, sent, store };
+  return { post, calls, sent, store, logged };
 }
 
 test.describe("on GitHub", () => {
@@ -46,13 +49,21 @@ test.describe("on GitHub", () => {
     assert.match(r.post({ repository: ["Org/Book"] }).error, /can't send/);
   });
 
-  test("new issues are labelled, through GitHub's API with the token", () => {
+  test("through GitHub's API with the token, and unlabelled: the site's workflow labels it", () => {
     const r = relay({ GITHUB_TOKEN: "secret", GITHUB_REPOSITORY: "Org/Book" });
     r.post({});
     const [s] = r.sent;
     assert.equal(s.url, "https://api.github.com/repos/Org/Book/issues");
     assert.equal(s.headers.Authorization, "Bearer secret");
-    assert.deepEqual(s.payload, { title: "[feedback] P: x", body: "b", labels: ["feedback"] });
+    assert.deepEqual(s.payload, { title: "[feedback] P: x", body: "b" });
+  });
+
+  test("when GitHub refuses, the reader is told something went wrong, and GitHub's answer is logged", () => {
+    const r = relay({ GITHUB_TOKEN: "t", GITHUB_REPOSITORY: "Org/Book" }, { status: 403 });
+    assert.deepEqual(r.post({}), { error: "something went wrong" });
+    assert.equal(r.logged.length, 1);
+    assert.match(r.logged[0], /GitHub 403: .*No, sorry/);
+    assert.deepEqual(r.store, { GITHUB_TOKEN: "t", GITHUB_REPOSITORY: "Org/Book" });
   });
 
   test("a key from before keys were per repository still works on the case studies' repository, and only there", () => {

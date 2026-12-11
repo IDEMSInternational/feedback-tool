@@ -16,8 +16,9 @@
 //   - repository: "owner/name", which must be one of the repositories above. Without it, the relay uses its only
 //     repository, and refuses if it has more than one.
 //   - new feedback: creates an issue and returns { issue, key }. The key lets the same person add to that issue later
-//     (it is the secret part of their private link); only its hash is stored here. On GitHub the issue is labelled
-//     "feedback". Forgejo takes labels as numeric ids, so there the site's feedback workflow labels it.
+//     (it is the secret part of their private link); only its hash is stored here. The site's feedback workflow
+//     labels the issue: the relay's account can't, as it isn't a collaborator, and on GitHub asking for a label the
+//     repository doesn't have yet makes the whole request fail.
 //   - follows + key: adds the body as a comment on that issue and returns { issue }.
 // Keys are stored per repository ("key:<owner/name>:<issue>"), so a key only works on the issue it was made for.
 // "website" is a honeypot field that real visitors never fill in. Only "[feedback]" titles are accepted, so edits
@@ -52,13 +53,12 @@ function doPost(e) {
       return reply({ issue: n });
     }
 
-    const fields = { title: req.title.slice(0, 200), body: req.body };
-    if (!forge.forgejo) fields.labels = ["feedback"];
-    const issue = call(forge, "post", `/repos/${repo}/issues`, fields);
+    const issue = call(forge, "post", `/repos/${repo}/issues`, { title: req.title.slice(0, 200), body: req.body });
     const key = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
     props.setProperty(keyName(issue.number), hash(key));
     return reply({ issue: issue.number, key: key });
   } catch (err) {
+    console.error(err);   // the forge's answer, in the script's Executions
     return reply({ error: "something went wrong" });
   }
 }

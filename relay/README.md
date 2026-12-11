@@ -47,6 +47,8 @@ Private links only work on the repository they were made for, so taking a reposi
 
 On the tool's script tag, set `data-relay` to the Web app URL and `data-bot` to the account from step 1 (see [the setup guide](../docs/setup.md)). A site that starts the tool itself sets `feedbackEndpoint` and `feedbackBot` instead.
 
+If readers are told that something went wrong, the forge's reason is in the script's **Executions**.
+
 ## Updating the script
 
 After changing `Code.gs`, use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The URL stays the same. Until then, the web app keeps running the previous version.

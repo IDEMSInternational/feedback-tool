@@ -1,0 +1,20 @@
+# The feedback Action, for GitHub and Forgejo: when an issue titled "[feedback] …" is opened, it labels it, or adds it
+# to the same person's earlier feedback. See README.md beside this file.
+name: Website feedback
+description: Labels feedback sent from a website, or adds it to the same person's earlier feedback
+inputs:
+  token:
+    description: A token that can label, comment on and close the repository's issues
+    default: ${{ github.token }}
+  forge:
+    description: github or forgejo. By default, GitHub when the workflow runs on github.com, and Forgejo otherwise
+    default: ""
+runs:
+  using: composite
+  steps:
+    - if: startsWith(github.event.issue.title, '[feedback]')
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/feedback.js"
+      env:
+        FEEDBACK_TOKEN: ${{ inputs.token }}
+        FEEDBACK_FORGE: ${{ inputs.forge }}

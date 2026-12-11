@@ -4,7 +4,7 @@
   "description": "Lets readers comment on any part of a website or online book; their feedback goes to GitHub or Forgejo issues",
   "license": "GPL-3.0-only",
   "scripts": {
-    "test": "node --test tests/relay.test.js && playwright test",
+    "test": "node --test tests/relay.test.js tests/action.test.js && playwright test",
     "serve": "node tests/serve.js 8123"
   },
   "devDependencies": {

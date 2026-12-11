@@ -1,7 +1,8 @@
 // Feedback tool: the 💬 button, the entry dialog and the helpers shared by feedback mode and the editor. Nothing in
-// this folder knows about this site's content; the site describes itself through a plug-in.
-// Every page loads this file (and feedback.css) before its own script, which starts the tool once its content is on
-// the page:
+// this folder knows about a site's content; the site describes itself through a plug-in.
+// Most sites start it with start.js's script tag, which loads this file and feedback.css and takes its settings from
+// the tag (see start.js). A site that starts it itself loads them before its own script, which starts the tool once
+// its content is on the page:
 //
 //   FeedbackTool.init({
 //     repository:       "owner/name" of the public repository that receives feedback as issues (on GitHub, unless
@@ -24,9 +25,9 @@
 //                       payload?, notes?(comments), prepare?() }. Each comment picks one on its card (short is the
 //                       card's wording for it), and comments are sent to each topic's repository as a thread of their
 //                       own. payload adds fields to that thread's feedback-v1 block; notes gives extra markdown for
-//                       its issue; prepare runs when feedback starts. The forge needs webOf, as GitHub and svc's
-//                       forgejo.js have, and anonymous feedback needs a web app that accepts every topic's repository
-//                       (relay/).
+//                       its issue; prepare runs when feedback starts. The forge needs webOf, as GitHub and
+//                       plugins/forgejo.js have, and anonymous feedback needs a web app that accepts every topic's
+//                       repository (relay/).
 //     markers:          optional: true shows a 💬 beside every part that can be commented on, for touch screens;
 //                       "touch" shows them on any device with a touch screen, and follows changes (a tablet being
 //                       docked, say). Parts that start within 40px of each other share a marker, which asks which one

@@ -1,16 +1,8 @@
-// Starts the feedback tool on the demo book, as a book's own start-up script does. PreTeXt adds it to every page
-// (html.js.extra in project.ptx). Tests can change the options through window.FEEDBACK_DEMO.
+// Starts the feedback tool on the demo book. PreTeXt adds this file to every page (html.js.extra in project.ptx), but
+// can't give it settings, so it adds the tool's script tag with the book's.
 (function () {
-  const me = document.currentScript;
-  const tool = new URL("../../../../../web/", me.src).href;   // this repository's web/ folder
-  const root = new URL("../", me.src).href;                    // the book's home folder
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = tool + "feedback.css";
-  document.head.appendChild(css);
-  const s = document.createElement("script"); s.src = tool + "tool.js";
-  s.onload = () => FeedbackTool.init(Object.assign({
-    repository: "demo/book", root, site: tool + "plugins/pretext-site.js",
-    feedbackEndpoint: "https://script.google.com/macros/s/demo/exec", feedbackBot: "demo-bot",
-    showOpenFeedback: true, markers: "touch",
-  }, window.FEEDBACK_DEMO || {}));
-  document.body.appendChild(s);
+  const tag = document.createElement("script");
+  tag.src = new URL("../../../../../web/start.js", document.currentScript.src).href;   // this repository's web/ folder
+  Object.assign(tag.dataset, { repo: "demo/book", site: "pretext", relay: "https://script.google.com/macros/s/demo/exec", bot: "demo-bot" });
+  document.head.append(tag);
 })();

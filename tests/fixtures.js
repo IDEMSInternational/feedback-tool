@@ -32,6 +32,15 @@ class FakeForge {
   }
   issue(repo, n) { return this.repo(repo).issues[n]; }
   allIssues() { return Object.values(this.repos).flatMap(R => Object.values(R.issues)); }
+  // What a Forgejo site's build writes to open.json: the open feedback in these repositories, on the forge at `web`.
+  openJSON(web, repos) {
+    const repoOf = i => i.repository_url.split("/repos/")[1], names = repos.map(r => r.toLowerCase());
+    const issues = this.allIssues().filter(i => i.state === "open" && i.title.startsWith("[feedback]") && names.includes(repoOf(i).toLowerCase()))
+      .map(i => ({ ...(repos.length > 1 ? { repo: repoOf(i) } : {}), number: i.number, title: i.title, body: i.body, user: i.user.login,
+        url: `${web}/${repoOf(i)}/issues/${i.number}`, created: i.created_at, updated: i.updated_at,
+        comments: i.comments.map(c => ({ user: c.user.login, body: c.body })) }));
+    return { generated: new Date().toISOString(), repository: repos[0], issues, pulls: [] };
+  }
   relayPosts() { return this.log.filter(l => l.host === "script.google.com"); }
 
   async install(context) {
@@ -80,11 +89,12 @@ class FakeForge {
 
 const test = base.extend({
   forge: async ({}, use) => { await use(new FakeForge()); },
-  // Pages GitHub would open: new-issue pages, sign-in. When `who` is set, a new-issue page is "submitted" as them, so
-  // the tool can find the issue they made.
+  // Pages the tool opens on the forge: new-issue pages, sign-in. When `who` is set, a new-issue page is "submitted"
+  // as them, so the tool can find the issue they made.
   github: async ({}, use) => { await use({ opened: [], who: null }); },
   clipboard: async ({}, use) => { await use([]); },
-  // The tool's options for this test, on top of the demo's (window.FEEDBACK_DEMO), and who the reader already is.
+  // The tool's options for this test, on top of the demo's (window.FeedbackToolOptions, which web/start.js reads), and
+  // who the reader already is.
   options: [{}, { option: true }],
   identity: [null, { option: true }],
   context: async ({ context, forge, github, clipboard, options, identity }, use) => {
@@ -96,7 +106,7 @@ const test = base.extend({
     });
     await context.exposeFunction("__fbClip", t => clipboard.push(t));
     await context.addInitScript(([options, identity]) => {
-      window.FEEDBACK_DEMO = options;
+      window.FeedbackToolOptions = options;
       window.open = u => { window.__fbOpen(String(u)); return null; };
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: t => { window.__fbClip(String(t)); return Promise.resolve(); } } });
       try { if (identity && !localStorage.getItem("fb-identity")) localStorage.setItem("fb-identity", JSON.stringify(identity)); } catch (_) {}

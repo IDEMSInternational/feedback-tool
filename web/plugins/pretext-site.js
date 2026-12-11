@@ -77,7 +77,22 @@
     }
     return `${kindOf(node)} in ${cut(pageTitle(), 50)}`;
   }
-  const pageTitle = () => document.title;
+  // The page's name. PreTeXt leaves the title empty on some pages: an introduction or conclusion on a page of its own
+  // is named by its entry in the contents and the one that entry is in, "Introduction (Area of Polygons)"; a page with
+  // no contents, as an interactive's page of its own is, by the book.
+  const pageTitle = () => {
+    const text = el => el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+    const own = document.title.trim();
+    if (own) return own;
+    const entry = document.querySelector(".ptx-toc .toc-item.active");
+    const name = item => text(item && item.querySelector(":scope > .toc-title-box .title"));
+    if (name(entry)) {
+      const outer = entry.parentElement.closest(".toc-item");
+      return name(outer) ? `${name(entry)} (${name(outer)})` : name(entry);
+    }
+    const book = document.querySelector(".ptx-masthead .title-container");
+    return [".title", ".subtitle"].map(s => text(book && book.querySelector(s))).filter(Boolean).join(": ");
+  };
 
   // ---------- Proposed edits ----------
   // Open edit pull requests that change a part of this page, from a forge plug-in that lists them (svc's forgejo.js,

@@ -447,7 +447,7 @@ FeedbackTool.register("feedback", function (site) {
 
   // ---------- Review and send ----------
   function bodyFor(g, note, payload64) {
-    const pageTitle = site.pageTitle(), thread = threads[g], topic = topicOf(g);
+    const pageTitle = site.pageTitle() || T.pagePath(), thread = threads[g], topic = topicOf(g);
     const ch = changes(g);
     const item = (c, i) => `${i + 1}. **On ${c.where}**\n${c.quote ? `   > ${c.quote.exact}\n\n` : ""}   ${c.text.replace(/\n/g, "\n   ")}`;
     const parts = [thread ? `**More feedback for #${thread.issue}** (${pageTitle})` : `**Feedback on ${pageTitle}**${topic ? ` · ${topic.short || topic.label}` : ""}`,

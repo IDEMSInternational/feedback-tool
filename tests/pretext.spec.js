@@ -84,6 +84,22 @@ for (const [book, keyOf] of [["pretext", id => id], ["pretext-svc", svcId]]) tes
       [keyOf("fig-triangle"), "Figure 1.1.1"], [keyOf("sec-triangles"), "Section 1.1: Triangles"]]);
   });
 
+  test("a page PreTeXt leaves untitled is named by its place in the contents, or else by the book", async ({ page, forge }) => {
+    await inFeedbackMode(page, BOOK + "ch-shapes-intro.html");
+    expect(await page.title()).toBe("");
+    await comment(page, "#ch-shapes-intro-p", "On the introduction");
+    await send(page); await thanked(page);
+    const sent = JSON.parse(forge.relayPosts()[0].body);
+    expect(sent.title).toBe("[feedback] Introduction (Shapes): On the introduction");
+    expect(sent.body).toContain("**Feedback on Introduction (Shapes)**");
+    expect(decode(sent.body).comments[0].where).toBe("Paragraph in Introduction (Shapes)");
+    await inFeedbackMode(page, BOOK + "ch-shapes-end.html");
+    expect((await parts(page)).find(x => x.key === keyOf("ch-shapes-end-p")).label).toBe("Paragraph in Conclusion (Shapes)");
+    // An interactive's page of its own has no contents.
+    await page.evaluate(() => document.getElementById("ptx-toc").remove());
+    expect(await page.evaluate(() => window.PreTeXtFeedbackSite.pageTitle())).toBe("Shapes for Everyone");
+  });
+
   test("others' feedback goes after its parts, and a section's after its heading", async ({ page, forge }) => {
     forge.addIssue("demo/book", { title: "[feedback] Triangles: two things", user: "someone",
       body: `Page: [sec-triangles.html](https://example.org/book/sec-triangles.html)\n\n${block({ version: 1, kind: "feedback", page: "sec-triangles.html", from: { via: "github", user: "someone" },

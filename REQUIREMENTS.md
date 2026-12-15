@@ -41,6 +41,6 @@ This document will detail what the feedback tool is designed to do. Humans maint
 
 # Glossay of terms
 - "git provider" - GitHub/Forgejo Any git serivce that can manage issue tracking
-- "SVC" - IDEMS Symantic Version Control System
+- "SVC" - IDEMS Semantic Version Control System
 - "Variant" - SVC Repository of Child
 - "Base" - SVC Repository of Parent

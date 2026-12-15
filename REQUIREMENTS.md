@@ -16,7 +16,7 @@
 Commenting
 - **R6** Logged in users and anonymous **SHOULD** be able to leave comments
   - **R6.1** Each comment/edit **SHOULD** show whether it is sent, not sent yet, or changed since it was sent.
-  - **R6.2** Users **MUST** be able to edit and delete their comments.
+  - **R6.2** If users are able to leave comments, then users  **MUST**  be able to edit and delete their comments.
   - **R6.3** Users **MUST** be able to comment on a few selected words within one part. The words are quoted with the comment and highlighted on the page.
   - **R6.4** Users **MUST** be able to send their comments on a page as an issue on the site's repository.
   - **R6.5** Once the team closes an issue, the user's next feedback on that page **MUST** start a new issue.
